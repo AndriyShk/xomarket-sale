@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xo Sale</title>
+<meta name="description" content="Live tracker for token sales with XO markets: deposits, a forecast of the final raise and the XO prices.">
+<meta property="og:title" content="Xo Sale · Will the token sale pass the line?">
+<meta property="og:description" content="Live deposits, the XO prices and a forecast: which side looks cheap right now.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://xomarket-sale.vercel.app/">
+<meta property="og:image" content="https://xomarket-sale.vercel.app/img/og.png?v=5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Xo Sale · Will the token sale pass the line?">
+<meta name="twitter:description" content="Live deposits, the XO prices and a forecast: which side looks cheap right now.">
+<meta name="twitter:image" content="https://xomarket-sale.vercel.app/img/og.png?v=5">
+<meta name="theme-color" content="#f6f5f8">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+    document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#101012' : '#f6f5f8';
+  })();
+</script>
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<style>
+@font-face{font-family:Rubik;src:url(fonts/Rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Open Runde";src:url(fonts/open-runde-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/Figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{
+  --yes:#FF87A6;--yes-ink:#d23f6b;--yes-soft:#ffe9ef;--no:#a293ff;--no-ink:#6553ea;--no-soft:#efecff;
+  --bg:#f6f5f8;--card:#ffffff;--ink:#121213;--muted:#6e6e76;--line:#ebeaf0;--soft:#f4f3f7;--warn-soft:#fff4e0;
+  --glow1:rgba(255,135,166,.20);--glow2:rgba(162,147,255,.20);
+  --shadow:0 1px 2px rgba(18,18,19,.05);
+  --control:#f4f4f5;--control-hover:#ebebeb;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#101012;--card:#19191c;--ink:#f4f4f5;--muted:#9d9ca6;--line:#2a2a30;--soft:#222226;--yes-soft:#3a2129;--no-soft:#28253f;--yes-ink:#ff9bb5;--no-ink:#b8adff;--warn-soft:#382c18;--glow1:rgba(255,135,166,.12);--glow2:rgba(162,147,255,.12);--shadow:0 1px 2px rgba(0,0,0,.3);--control:#222224;--control-hover:#2b2b2e}}
+:root[data-theme="dark"]{--bg:#101012;--card:#19191c;--ink:#f4f4f5;--muted:#9d9ca6;--line:#2a2a30;--soft:#222226;--yes-soft:#3a2129;--no-soft:#28253f;--yes-ink:#ff9bb5;--no-ink:#b8adff;--warn-soft:#382c18;--glow1:rgba(255,135,166,.12);--glow2:rgba(162,147,255,.12);--shadow:0 1px 2px rgba(0,0,0,.3);--control:#222224;--control-hover:#2b2b2e}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(900px 420px at 12% -120px,var(--glow1),transparent 70%),radial-gradient(900px 420px at 88% -120px,var(--glow2),transparent 70%),var(--bg);background-repeat:no-repeat;color:var(--ink);font:400 15px/1.5 Rubik,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;height:56px}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;font:700 17px "Open Runde",Rubik,system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.brand img{width:26px;height:26px;flex:none}
+.sp{flex:1}
+.live{display:inline-flex;align-items:center;gap:7px;font:500 13px Figtree;color:var(--muted);white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:blink 2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;background:var(--ink);color:var(--card);font:600 14px Figtree;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:0;background:var(--control);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.icon-btn:hover{background:var(--control-hover)}
+.icon-btn svg{width:17px;height:17px}
+.theming,.theming *{transition:background-color .3s ease,color .3s ease,border-color .3s ease !important}
+main.wrap{padding-top:16px;padding-bottom:56px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+h2{font:600 18px Rubik;letter-spacing:-.015em;margin:0}
+.lbl{font:500 13px Figtree;color:var(--muted)}
+
+/* ---------- 1 · the headline numbers */
+.q{display:flex;gap:14px;align-items:center}
+.q h1{font:600 clamp(20px,2.6vw,26px)/1.22 Rubik;letter-spacing:-.025em;margin:0}
+.q .meta{font:400 13.5px Rubik;color:var(--muted);margin-top:3px}
+.duo{margin-top:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:620px){.duo{grid-template-columns:minmax(0,1fr)}}
+.conf{margin-top:14px;display:flex;align-items:flex-start;gap:10px;font:400 13.5px/1.5 Rubik;color:var(--muted)}
+.conf b{color:var(--ink);font-weight:600}
+.dots{display:inline-flex;gap:3px;flex:none;margin-top:7px}.dots i{width:16px;height:6px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--ink)}
+
+/* ---------- 2 · progress */
+.big{font:600 clamp(36px,5.6vw,52px)/1 Inter;letter-spacing:-.025em;font-variant-numeric:tabular-nums;margin:8px 0 6px}
+.sub{font:400 14.5px Rubik;color:var(--muted)}.sub b{color:var(--ink);font-weight:600}
+.hl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.hl>div+div{border-left:1px solid var(--line);padding-left:24px}
+.big.fc{color:var(--yes-ink)}
+@media (max-width:620px){.hl{grid-template-columns:minmax(0,1fr);gap:18px}.hl>div+div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:18px}}
+.ptrack{height:14px;border-radius:999px;background:var(--soft);position:relative;overflow:hidden;margin-top:18px}
+.pfill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,var(--no),var(--yes));transition:width .8s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+
+.pscale{display:flex;justify-content:space-between;margin-top:7px;font:500 12px Figtree;color:var(--muted)}
+.pscale b{color:var(--ink)}
+.facts{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.15fr) minmax(0,.85fr);gap:10px;margin-top:18px}
+@media (max-width:900px){.facts{grid-template-columns:minmax(0,1fr)}}
+.split .lbl{white-space:nowrap}
+.fact{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:12px 14px}
+.fact .ic{width:36px;height:36px;border-radius:10px;background:var(--card);display:grid;place-items:center;flex:none}
+.fact .ic svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.split{display:flex;align-items:center;flex:1;min-width:0}
+.split>div{flex:1 1 auto;min-width:0}
+.split>div+div{border-left:1px solid rgba(128,128,140,.25);padding-left:14px;margin-left:4px}
+.v.up{color:#16a34a}.v.down{color:#dc2626}
+.fact .v{font:600 19px Inter;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---------- 3 · chart */
+/* the forecast takes the colour of the side it favours; grey at 50 / 50 */
+.fc-yes{--fc-line:var(--yes-ink);--fc-band:rgba(255,135,166,.2)}
+.fc-no{--fc-line:var(--no-ink);--fc-band:rgba(162,147,255,.22)}
+.fc-even{--fc-line:var(--muted);--fc-band:rgba(128,128,140,.16)}
+canvas{width:100%;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font:500 12.5px Figtree;color:var(--muted);margin-top:12px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+
+/* ---------- 4 · good to know */
+.know{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media (max-width:760px){.know{grid-template-columns:1fr}}
+.k{background:var(--soft);border-radius:16px;padding:16px}
+.k .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:10px}
+.k .ic svg{width:18px;height:18px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.k b{display:block;font:600 15px Rubik;margin-bottom:4px}
+.k p{margin:0;font:400 14px/1.55 Rubik;color:var(--muted)}
+.k p strong{color:var(--ink);font-weight:600}
+
+.err{color:#dc2626}
+@media (max-width:640px){header .wrap{gap:10px}.live{font-size:12px;gap:6px}}
+@media (max-width:360px){#updW{display:none}}
+@media (max-width:420px){.fact .ic{display:none}.fact{padding:12px 16px}.split .v{font-size:18px}.split>div+div{padding-left:14px;margin-left:2px}}
+@media (max-width:340px){.split .v{font-size:16px}.split .lbl{font-size:12.5px}.fact{padding:12px 12px}.split>div+div{padding-left:10px}}
+
+.mkts{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:20px}
+/* four markets: 2×2 (a row of four is too narrow for the verdict chip, and three would leave one alone) */
+@media(min-width:600px){.mkts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* market cards drawn like XO's own: icon and kind, title, end, outcome rows that buy, creator and volume */
+.mk{border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0;display:flex;flex-direction:column;gap:10px;background:var(--card)}
+.mk-top{display:flex;align-items:center;gap:8px;min-width:0}
+.mk-top .ic{width:24px;height:24px;border-radius:6px;object-fit:cover;flex:none;background:var(--soft)}
+.mk-top .cap{font:600 11.5px Figtree;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.chip{margin-left:auto;font:600 12px Figtree;border-radius:7px;padding:3px 8px;white-space:nowrap;background:var(--soft);color:var(--ink)}
+.chip.yes{background:var(--yes-soft);color:var(--yes-ink)}.chip.no{background:var(--no-soft);color:var(--no-ink)}
+.mk-t{font:600 16px/1.3 Rubik;letter-spacing:-.015em;text-decoration:none}
+.mk-t:hover{text-decoration:underline;text-underline-offset:3px}
+.ends{font:500 12.5px/1.45 Figtree;color:var(--muted);margin-top:-6px}
+.ocs{display:flex;flex-direction:column;gap:6px;margin-top:auto;padding-top:4px}
+.oc{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;text-decoration:none;border-radius:10px;padding:5px 6px;margin:0 -6px;transition:background .15s}
+a.oc:hover{background:var(--soft)}
+.oc .nm{font:600 14px Rubik;min-width:0}
+.oc .nm i{display:block;height:2px;border-radius:2px;margin-top:5px;max-width:100%}
+.oc.yes .nm i{background:var(--yes)}.oc.no .nm i{background:var(--no)}
+.oc .mx{font:500 12.5px Figtree;color:var(--muted);font-variant-numeric:tabular-nums}
+.oc .px{font:600 13px Figtree;border-radius:7px;padding:4px 9px;min-width:54px;text-align:center;font-variant-numeric:tabular-nums}
+.oc.yes .px{background:var(--yes-soft);color:var(--yes-ink)}.oc.no .px{background:var(--no-soft);color:var(--no-ink)}
+.oc.pick .px{box-shadow:0 0 0 1.5px currentColor}
+.ours{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;font:500 12.5px Figtree;color:var(--muted)}
+.ours b{font:600 14px Rubik;color:var(--ink)}
+.ours .nd{margin-left:auto}
+.mk-foot{display:flex;align-items:center;gap:6px;font:500 12.5px Figtree;color:var(--muted)}
+.mk-foot img{width:18px;height:18px;border-radius:50%;object-fit:cover;background:var(--soft)}
+.mk-foot b{color:var(--ink);font-weight:600}
+.mk-foot .vf{color:#5aa9ff}
+.mk-foot .vol{margin-left:auto;white-space:nowrap}
+.ptick{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);border-radius:1px}
+.k a{color:var(--no-ink)}
+
+/* ---------- motion (Pulse Board's; all of it off for people who ask for less) ---------- */
+:root{--good:#16a34a;--bad:#dc2626}
+:root[data-theme="dark"]{--good:#4ade80;--bad:#f87171}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+main>section{animation:enter .55s cubic-bezier(.2,.8,.2,1) both}
+main>section:nth-child(2){animation-delay:.08s}main>section:nth-child(3){animation-delay:.16s}main>section:nth-child(4){animation-delay:.24s}
+/* placeholders while the first data loads */
+@keyframes shimmer{to{background-position:-200% 0}}
+.sk,.sk-card,canvas.sk{background:linear-gradient(90deg,var(--soft) 25%,var(--line) 50%,var(--soft) 75%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+.sk{color:transparent!important;border-radius:10px;user-select:none}
+.sk-card{border-radius:16px;min-height:300px}
+canvas.sk{border-radius:14px}
+#dep,#fMid{display:inline-block}
+/* a number that just changed: green when it went up, red when it went down; deposits also float the difference */
+@keyframes flUp{0%,30%{color:var(--good)}}@keyframes flDown{0%,30%{color:var(--bad)}}
+@keyframes flPx{0%,35%{box-shadow:0 0 0 2px currentColor}}
+.fl-up{animation:flUp 1.6s ease-out}.fl-down{animation:flDown 1.6s ease-out}.fl-px{animation:flPx 1.6s ease-out}
+.hl>div{position:relative}
+.delta{position:absolute;font:600 16px/1 Inter;color:var(--good);white-space:nowrap;pointer-events:none;animation:floatUp 2.6s ease-out forwards}
+@keyframes floatUp{0%{opacity:0;transform:translateY(8px)}12%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+.oc .nm i{transition:width .9s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){main>section,.sk,.sk-card,canvas.sk,.delta,.fl-up,.fl-down,.fl-px{animation:none!important}.oc .nm i{transition:none}}
+main[hidden],.live[hidden]{display:none}
+.idle{margin-top:40px;text-align:center;padding:56px 24px}
+.idle h1{margin-bottom:10px}
+.idle p{max-width:460px;margin:0 auto 22px;color:var(--muted);line-height:1.5}
+.idle-btn{display:inline-block;padding:12px 20px;border-radius:12px;background:var(--yes);color:#fff;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="./" aria-label="Xo Sale home"><img src="img/logo.svg" alt="">Xo Sale</a>
+  <span class="sp"></span>
+  <span class="live"><i></i><span><span id="updW" hidden>Updated </span><span id="upd">Updating…</span></span></span>
+  <button class="icon-btn" id="theme" aria-label="Switch light / dark theme">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+  </button>
+</div></header>
+
+<!-- no sale in sale.json: the page waits for the next one -->
+<main class="wrap" id="idle" hidden>
+  <section class="card idle">
+    <h1>No sale to track right now</h1>
+    <p>The next token sale with XO markets shows up here: live deposits, a forecast of the final raise, and the XO prices set against it.</p>
+    <a class="idle-btn" id="idleLink" target="_blank" rel="noopener">Browse markets on XO ↗</a>
+  </section>
+</main>
+
+<main class="wrap" id="sale" hidden>
+  <!-- 1 · the XO markets -->
+  <section class="card">
+    <div class="q">
+      <div>
+        <h1 id="headline"></h1>
+        <div class="meta" id="meta"></div>
+      </div>
+    </div>
+    <div class="mkts" id="mkts"><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div></div>
+    <div class="conf"><span class="dots" id="dots"><i></i><i></i><i></i></span><span id="conf">—</span></div>
+  </section>
+
+  <!-- 2 · progress -->
+  <section class="card">
+    <div class="hl">
+      <div><h2 id="depLbl">Deposited so far</h2><div class="big sk" id="dep">$5,000,000</div><div class="sub" id="depSub"><span class="sk">Since the sale opened</span></div></div>
+      <div><h2 id="fLbl">Our forecast at close</h2><div class="big fc sk" id="fMid">$6.00M</div><div class="sub" id="fDesc"><span class="sk">Likely $6.00M–$6.00M by the close</span></div></div>
+    </div>
+    <div class="facts">
+      <div class="fact"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/></svg></div><div class="split"><div><div class="lbl">People</div><div class="v sk" id="ppl">$0,000</div></div><div><div class="lbl">Average deposit</div><div class="v sk" id="avg">$0,000</div></div></div></div>
+      <div class="fact"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div><div class="split"><div><div class="lbl">Last 24 h</div><div class="v sk" id="day">$0,000</div></div><div><div class="lbl" id="paceLbl">Pace / hour</div><div class="v sk" id="pace">$0,000</div></div></div></div>
+      <div class="fact"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div><div><div class="lbl" id="cdLbl">Sale ends in</div><div class="v" id="cd">—</div></div></div>
+    </div>
+  </section>
+
+  <!-- 3 · chart -->
+  <section class="card fc-yes" id="chartCard">
+    <h2 id="chartLbl">Deposits so far and where they're heading</h2>
+    <canvas id="chart" class="sk" height="340" style="margin-top:14px"></canvas>
+    <div class="legend">
+      <span><i style="background:var(--yes)"></i>Real deposits</span>
+      <span><i style="background:var(--fc-line)"></i>Our forecast</span>
+      <span><i style="background:var(--ink)"></i>Lines of the XO markets</span>
+      <span><i style="background:var(--fc-band);height:10px"></i>Could land anywhere here</span>
+      <span id="aboveNote" hidden></span>
+    </div>
+  </section>
+
+  <!-- 4 · good to know -->
+  <section class="card">
+    <h2>Good to know</h2>
+    <div class="know">
+      <div class="k"><div class="ic" style="background:var(--no-soft)"><svg viewBox="0 0 24 24" style="stroke:var(--no-ink)"><path d="M3 20h18"/><path d="M5 20V10M10 20V4M15 20v-7M20 20v-4"/></svg></div><b>How the forecast works</b><p>We average two views of the real deposits: the sale keeps slowing down the way it has so far, or it keeps its recent pace. When deposits run far ahead of the slowdown, as in a last-day rush, only the recent pace counts, and in the last 6 hours that is the pace of the last hour. It can't see what nobody has announced yet: a big promotion or a last-day rush. On past sales deposits grew <strong>1.9× to 6×</strong> in the last 24 hours.</p></div>
+      <div class="k"><div class="ic" style="background:var(--warn-soft)"><svg viewBox="0 0 24 24" style="stroke:#d18a00"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><b>How the markets resolve</b><p id="kResolve"></p></div>
+      <div class="k"><div class="ic" style="background:var(--yes-soft)"><svg viewBox="0 0 24 24" style="stroke:var(--yes-ink)"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div><b>Sources, and not advice</b><p>Live totals from the <a id="kSite" target="_blank" rel="noopener">official sale page</a><span id="kChain" hidden>; the history also from the sale's USDC account <a id="kVault" target="_blank" rel="noopener">on Solana</a></span>. A fan-made tracker by the XO community. Only trade what you can afford to lose.</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+// The sale itself comes from sale.json, the one file to change for a new sale (see the README). With no sale in it the page waits.
+const CFG = {
+  // the `data` branch through /api/data (fresh within seconds), else its raw file (cached 5 min), else the copy in the repo
+  history: ['/api/data', 'https://raw.githubusercontent.com/AndriyShk/xomarket-sale/data/history.json', 'data/history.json'],
+  ref: 'andriy_shkinder',
+  short: '', open: 0, end: 0,
+  markets: [], // the XO markets on this sale: what total they need, and the moment it's counted
+};
+const utc = t => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' }) + ' UTC';
+const whenOf = m => m.at ? `Counted ${utc(m.at)}, ${Math.round((CFG.end - m.at) / 36e5)} h before the sale ends` : `Counted until the sale ends, ${utc(CFG.end)}`;
+const mAt = m => m.at || CFG.end; // null: the sale close, which can move
+
+const root = document.documentElement;
+const setTheme = t => { root.dataset.theme = t; document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#101012' : '#f6f5f8'; };
+// like Pulse Board: the browser cross-fades a snapshot of the whole page (chart included) where it can; elsewhere the colours ease over
+document.getElementById('theme').onclick = () => {
+  const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  const swap = () => { setTheme(t); try { localStorage.setItem('theme', t); } catch {} draw(); };
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.hidden) {
+    const vt = document.startViewTransition(swap);
+    for (const part of [vt.ready, vt.finished, vt.updateCallbackDone]) part.catch(() => {});
+    return;
+  }
+  root.classList.add('theming'); swap(); setTimeout(() => root.classList.remove('theming'), 350);
+};
+
+const $ = id => document.getElementById(id);
+const usd = v => '$' + Math.round(v).toLocaleString('en-US');
+const usdM = v => v >= 1e6 ? '$' + (v / 1e6).toFixed(v >= 1e7 ? 1 : 2) + 'M' : v >= 1e3 ? '$' + (v / 1e3).toFixed(v >= 1e4 ? 0 : 1) + 'K' : '$' + Math.round(v);
+const Hh = ms => ms / 36e5;
+const cents = v => (v < .01 ? (v * 100).toFixed(1) : Math.round(v * 100)) + '¢';
+const pct = v => Math.round(v * 100) + '%';
+// XO taker fee per share: 4% × p × (1 − p) (docs.xo.market/product/trading/fees), so one share really costs p + fee
+const withFee = p => p + .04 * p * (1 - p);
+function erf(x) { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + .3275911 * x); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-x * x)); }
+const Phi = z => .5 * (1 + erf(z / Math.SQRT2));
+const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+
+let HIST = [], LIVE = null, MODEL = null;
+async function j(u, opt) { const r = await fetch(u, opt); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }
+async function loadHistory() {
+  for (const u of CFG.history) { try { const h = await j(u + (u.startsWith('http') ? '?t=' + Math.floor(Date.now() / 60000) : ''), { cache: 'no-store' }); if (Array.isArray(h) && h.length) return h; } catch {} }
+  return [];
+}
+async function refresh() {
+  const [h, live] = await Promise.allSettled([loadHistory(), j('/api/sale', { cache: 'no-store' })]);
+  if (h.status === 'fulfilled') HIST = h.value;
+  if (live.status === 'fulfilled' && live.value.deposits) {
+    LIVE = live.value;
+    if (LIVE.close) CFG.end = Date.parse(LIVE.close); // the sale can be extended
+  }
+  const was = MODEL && MODEL.now;
+  compute(); render();
+  if (!anim.ran) { chartIntro(); if (!anim.ran) draw(); }
+  else if (was && MODEL && (was.t !== MODEL.now.t || was.d !== MODEL.now.d)) chartGlide(was);
+  else draw();
+}
+
+// forecast: deposits ∝ time^k, fitted to the recorded deposits in log-log space
+function series() {
+  const pts = HIST.map(r => ({ t: r.t * 1000, d: r.deposits }));
+  if (LIVE && LIVE.deposits) { const last = pts[pts.length - 1]; if (!last || LIVE.fetchedAt > last.t) pts.push({ t: LIVE.fetchedAt, d: LIVE.deposits }); }
+  const out = pts.filter(p => p.t > CFG.open && p.d > 0).sort((a, b) => a.t - b.t);
+  // after the close the total only counts up: refunds come off it later, and the markets count deposits before them
+  let top = 0; for (const p of out) { if (p.t >= CFG.end) p.d = Math.max(p.d, top); top = Math.max(top, p.d); }
+  return out;
+}
+function compute() {
+  const pts = series(); if (!pts.length) { MODEL = null; return; }
+  const now = pts[pts.length - 1], tNow = Hh(now.t - CFG.open);
+  const use = pts.filter(p => Hh(p.t - CFG.open) >= 1);
+  // recent points count more; over a two-week sale "recent" means the last couple of days
+  const tau = Math.max(12, tNow / 3);
+  let k = .42, se = .15, fitted = false;
+  if (use.length >= 4 && Hh(use[use.length - 1].t - use[0].t) >= .75) {
+    let sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0; const tl = Hh(use[use.length - 1].t - CFG.open);
+    use.forEach(p => { const x = Math.log(Hh(p.t - CFG.open)), y = Math.log(p.d), w = Math.exp(-(tl - Hh(p.t - CFG.open)) / tau); sw += w; sx += w * x; sy += w * y; sxx += w * x * x; sxy += w * x * y; });
+    const den = sw * sxx - sx * sx;
+    if (den > 1e-9) {
+      const kf = (sw * sxy - sx * sy) / den, a = (sy - kf * sx) / sw;
+      let ss = 0; use.forEach(p => { const r = Math.log(p.d) - a - kf * Math.log(Hh(p.t - CFG.open)); ss += r * r; });
+      const seF = Math.sqrt(ss / Math.max(1, use.length - 2) / Math.max(1e-6, sxx / sw - (sx / sw) ** 2) / use.length);
+      const span = Math.log(tl / Hh(use[0].t - CFG.open));
+      const wFit = Math.min(.85, span / 2.5);
+      k = wFit * Math.max(0, Math.min(1.2, kf)) + (1 - wFit) * .42;
+      se = Math.max(.05, Math.sqrt(wFit * seF ** 2 + (1 - wFit) * .15 ** 2)); fitted = true;
+    }
+  }
+  // recent pace: straight-line fit over the last 24 h (or the last half of the sale while it's younger than two days)
+  const slope = (h, span = 1) => {
+    const win = pts.filter(p => now.t - p.t <= h * 36e5);
+    if (win.length < 2 || Hh(now.t - win[0].t) < span) return null;
+    const mx = win.reduce((a, p) => a + p.t, 0) / win.length, my = win.reduce((a, p) => a + p.d, 0) / win.length;
+    const sxy = win.reduce((a, p) => a + (p.t - mx) * (p.d - my), 0), sxx = win.reduce((a, p) => a + (p.t - mx) ** 2, 0);
+    return sxx > 0 ? Math.max(0, sxy / sxx * 36e5) : null;
+  };
+  let pace = slope(Math.min(24, tNow / 2)) ?? k * now.d / tNow;
+  // a sale speeding up runs ahead of its 24-hour line, so then the last 6 hours count as much as the whole day
+  const pace6 = tNow >= 12 ? slope(6) : null;
+  if (pace6 != null && pace6 > pace) pace = Math.sqrt(pace * pace6);
+  // in the sale's last 6 hours the pace is the last hour's: that's when a rush starts, and a day-long line lags it
+  const pace1 = Hh(CFG.end - now.t) <= 6 ? slope(1, .5) : null;
+  if (pace1 != null) pace = pace1;
+  // the slowing curve's say: half while the real pace is near the curve's own, none once it runs 6× ahead of it
+  // (a last-day rush, which the curve can't bend to: on one past sale it promised ~$18K an hour against ~$400K)
+  const ratio = pace / Math.max(1e-9, k * now.d / tNow);
+  const wA = ratio <= 1.5 ? .5 : Math.max(0, .5 * (1 - Math.log(ratio / 1.5) / Math.log(4)));
+  // money still to come by time T from two views, the slowing curve (A) and the recent pace held (B), weighted as above.
+  // The spread is at least ±35% of it: past sales taught us a last-day rush can double what's left.
+  const fc = T => {
+    const L = Math.log(Math.max(1, Hh(T - CFG.open) / tNow));
+    const remA = now.d * (Math.exp(k * L) - 1), remB = pace * Math.max(0, Hh(T - now.t)), rem = wA * remA + (1 - wA) * remB;
+    const gap = remA > 0 && remB > 0 ? wA * Math.log(remA / remB) : 0;
+    const sigma = Math.sqrt(.35 ** 2 + gap ** 2 + (se * L) ** 2);
+    return { rem, sigma, mid: now.d + rem, lo: now.d + rem * Math.exp(-sigma), hi: now.d + rem * Math.exp(sigma) };
+  };
+  // deposits over the last 24 hours, read off the recorded line
+  const at = t => { let v = null; for (const p of pts) { if (p.t <= t) v = p.d; else break; } return v; };
+  const dayAgo = at(now.t - 864e5);
+  // deposits at time t, between the two recorded points around it (snapshots are ~10 min apart); now's total for the future
+  const dAt = t => {
+    if (t >= now.t) return now.d;
+    let i = pts.findIndex(p => p.t > t); if (i <= 0) return i ? now.d : 0;
+    const a = pts[i - 1], b = pts[i]; return a.d + (b.d - a.d) * (t - a.t) / (b.t - a.t);
+  };
+  // chance that deposits pass `goal` by time T; never 0% or 100% while it's still open
+  const prob = (goal, T) => {
+    if (now.d > goal) return 1;
+    if (T <= now.t) return 0;
+    const f = fc(T); if (f.rem <= 0) return .01;
+    return Math.min(.99, Math.max(.01, 1 - Phi(Math.log((goal - now.d) / f.rem) / f.sigma)));
+  };
+  MODEL = { pts, now, tNow, k, se, fitted, pace, fc, prob, dAt, day: dayAgo == null ? null : now.d - dayAgo };
+}
+
+function render() {
+  const M = MODEL; if (!M) return;
+  // the first data replaces the placeholders
+  document.querySelectorAll('main .sk').forEach(el => { el.classList.remove('sk'); if (el.tagName === 'SPAN' && el.parentElement.classList.contains('sub')) el.replaceWith(el.textContent); });
+  const d = M.now.d, over = Date.now() >= CFG.end;
+  setNum('dep', 'dep', d, usd, { eps: .5, intro: 1400, delta: x => '+' + usd(x) });
+  const parts = (LIVE && LIVE.participants) || (HIST.length ? HIST[HIST.length - 1].participants : null);
+  setNum('ppl', 'ppl', parts || null, v => Math.round(v).toLocaleString('en-US'), { eps: .5 });
+  setNum('avg', 'avg', parts ? d / parts : null, usd, { eps: .5, flash: false });
+  setNum('day', 'day', M.day, v => '+' + usdM(v), { eps: 1 });
+  // in the last 6 hours an hourly figure says little, so the pace is shown per minute
+  const perMin = !over && CFG.end - Date.now() < 6 * 36e5;
+  setText('paceLbl', perMin ? 'Pace / min' : 'Pace / hour');
+  setNum('pace', 'pace' + perMin, over ? null : M.pace / (perMin ? 60 : 1), usdM, { eps: .5 });
+  const f = M.fc(CFG.end);
+  const range = `${usdM(Math.max(d, f.lo))}–${usdM(f.hi)}`;
+  setNum('fMid', 'fMid', over ? d : f.mid, usdM, { eps: 500 });
+  setText('fDesc', over ? 'The sale has ended: this is the final total.' : `Likely ${range} by ${utc(CFG.end)}`);
+  setText('depSub', `Since the sale opened, ${utc(CFG.open)}`);
+  setText('depLbl', over ? 'Deposited in total' : 'Deposited so far');
+  setText('fLbl', over ? 'Final total' : 'Our forecast at close');
+  setText('chartLbl', over ? 'How the deposits came in' : "Deposits so far and where they're heading");
+  renderMarkets(M, d);
+  // how sure: a young sale, or the two views disagreeing a lot, means a wide range
+  const sig = f.sigma, hrs = Math.floor(M.tNow), early = !M.fitted || M.tNow < 12, level = over ? 3 : early || sig > .6 ? 1 : sig > .45 ? 2 : 3;
+  [...$('dots').children].forEach((e, i) => e.classList.toggle('on', i < level));
+  const days = Math.floor(hrs / 24);
+  $('conf').innerHTML = over ? 'How sure: <b>certain</b>. The sale is over.'
+    : level === 1 && !early ? 'How sure: <b>low</b>. The long-run trend and the pace of the last day point to very different results right now.'
+    : level === 1 ? `How sure: <b>low</b>. Only ${hrs} hours of deposits so far.`
+    : `How sure: <b>${level === 2 ? 'medium' : 'high'}</b> about the trend, from ${days >= 2 ? days + ' days' : hrs + ' hours'} of real deposits. What it can't see is news: a big push from ${CFG.short} or a last-day rush.`;
+}
+let lastMk = '';
+function renderMarkets(M, d) {
+  const xo = (LIVE && LIVE.markets) || [];
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const html = CFG.markets.map(cfg => {
+    const m = xo.find(x => x.slug === cfg.slug), T = mAt(cfg), url = `https://beta.xo.market/event/${cfg.slug}?r=${CFG.ref}`;
+    // a market counted at a set moment (the $10M one) goes by the deposits then, not by what came in after
+    const counted = cfg.at && T <= M.now.t, dT = counted ? M.dAt(T) : d, hit = dT > cfg.goal;
+    const pm = counted ? (hit ? 1 : 0) : M.prob(cfg.goal, T);
+    // betting is over once the market's expiry has passed or XO reports any status but ACTIVE
+    const closed = !m || Date.now() >= Date.parse(m.expiresAt) || m.status !== 'ACTIVE';
+    const yesAsk = m && m.yes.ask, noAsk = m && m.no.ask, mid = m ? m.last : null;
+    // compare our chance with what each side really costs, fee included
+    const yesCost = yesAsk != null ? withFee(yesAsk) : null, noCost = noAsk != null ? withFee(noAsk) : null;
+    // the verdict is always about YES: cheap, expensive or fair against our chance (fee included)
+    let side = 'none', chip = 'Fair price', why = `We give YES ${pct(pm)}, close to its price.`;
+    if (!m) { chip = 'No XO prices'; why = "Couldn't load this market from XO right now."; }
+    else if (hit) { side = 'yes'; chip = 'YES ✓'; why = counted ? `Deposits were ${usdM(dT)} when it was counted.` : `Deposits passed ${usdM(cfg.goal)}.`; }
+    else if (counted) { side = 'no'; chip = 'NO ✓'; why = `Deposits were ${usdM(dT)} when it was counted, under $${cfg.goal / 1e6}M.`; }
+    else if (closed) { chip = 'Betting closed'; why = 'No more bets on XO.'; }
+    else if (yesCost == null) { chip = 'No YES offers'; why = 'Nobody is selling YES right now.'; }
+    else if (pm - yesCost > .05) { side = 'yes'; chip = 'YES looks cheap'; why = `We give YES ${pct(pm)}, and it costs ${cents(yesAsk)}.`; }
+    else if (yesCost - pm > .05) { side = 'warn'; chip = 'YES looks expensive'; why = `We give YES ${pct(pm)}, but it costs ${cents(yesAsk)}.`; }
+    // an outcome row: the price to buy it (the last price once betting is over), and what $1 pays back
+    const row = (k, ask, cost) => {
+      const label = k === 'yes' ? 'Yes' : 'No', last = mid == null ? null : k === 'yes' ? mid : 1 - mid;
+      const p = closed ? last : ask, bar = p == null ? 0 : Math.round(p * 100);
+      const inner = `<span class="nm">${label}<i data-k="${cfg.slug}|${k}|bar" data-w="${bar}" style="width:${bar}%"></i></span><span class="mx">${!closed && cost ? (1 / cost).toFixed(2) + 'x' : ''}</span><span class="px" data-k="${cfg.slug}|${k}|px" data-v="${p ?? ''}" data-f="cents">${p != null ? cents(p) : '—'}</span>`;
+      const tip = closed ? 'Last price; betting is closed' : ask == null ? `Nobody is selling ${label.toUpperCase()} right now` : `Buy ${label.toUpperCase()} at ${cents(ask)}: $10 → $${(10 / cost).toFixed(2)} if ${label.toUpperCase()}`;
+      const cls = `oc ${k}${side === k ? ' pick' : ''}`;
+      return closed ? `<div class="${cls}" title="${tip}">${inner}</div>` : `<a class="${cls}" href="${url}" target="_blank" rel="noopener" title="${tip}">${inner}</a>`;
+    };
+    const hLeft = Math.max(.01, Hh(T - M.now.t)), times = M.pace > 0 ? Math.max(1, Math.round((cfg.goal - d) / hLeft / M.pace)) : null;
+    const nd = counted ? `${usdM(dT)} when counted` : hit ? 'already passed' : T <= Date.now() ? 'counting is over' : times ? `needs ${times}× today's pace` : '';
+    const by = m && m.creator ? `${m.creator.avatar ? `<img src="${esc(m.creator.avatar)}" alt="" loading="lazy">` : ''}<b>${esc(m.creator.name)}</b>${m.creator.verified ? '<span class="vf" title="Verified on XO">✓</span>' : ''}` : '';
+    return `<div class="mk">
+      <div class="mk-top">${m && m.image ? `<img class="ic" src="${esc(m.image)}" alt="">` : ''}<span class="cap">${m && m.kind === 'market' ? 'Market' : 'Conviction'}</span><span class="chip ${side}" title="${esc(why)}">${chip}</span></div>
+      <a class="mk-t" href="${url}" target="_blank" rel="noopener">${esc(m ? m.title : cfg.name)}</a>
+      <div class="ends">${whenOf(cfg)}${cfg.note ? `<br>${esc(cfg.note)}` : ''}</div>
+      <div class="ocs">${row('yes', yesAsk, yesCost)}${row('no', noAsk, noCost)}</div>
+      <div class="ours"><span>Our forecast</span><b data-k="${cfg.slug}|pm" data-v="${pm}" data-f="yes">YES ${pct(pm)}</b><span class="nd">${nd}</span></div>
+      <div class="mk-foot">${by}<span class="vol">${m ? usd(m.volume) + ' Vol' : ''}</span></div>
+    </div>`;
+  }).join('');
+  if (html !== lastMk) {
+    lastMk = html;
+    $('mkts').innerHTML = html;
+    // bars grow from where they were (from 0 the first time); prices and our chance roll and flash when they changed
+    const F = { cents, yes: v => 'YES ' + pct(v) };
+    for (const el of $('mkts').querySelectorAll('[data-k]')) {
+      const k = el.dataset.k, prev = shown.get(k);
+      if ('w' in el.dataset) {
+        const w = +el.dataset.w, from = prev == null ? 0 : prev; shown.set(k, w);
+        if (from !== w && !calm()) { el.style.transition = 'none'; el.style.width = from + '%'; void el.offsetWidth; el.style.transition = ''; el.style.width = w + '%'; }
+        continue;
+      }
+      const v = el.dataset.v === '' ? null : +el.dataset.v; shown.set(k, v);
+      if (prev == null || v == null || prev === v) continue;
+      tween(el, prev, v, F[el.dataset.f], 700);
+      flash(el, v > prev, el.classList.contains('px') ? 'fl-px' : null);
+    }
+  }
+  setText('meta', `${CFG.markets.length} XO markets on the ${CFG.name} sale · ${usdM(d)} deposited${Date.now() >= CFG.end ? '' : ' so far'}`);
+}
+function fmtLeft(ms) { ms = Math.max(0, ms); const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60; return (d ? d + 'd ' : '') + h + 'h ' + String(m).padStart(2, '0') + 'm'; }
+// write to the DOM only when the text actually changes
+const setText = (id, v) => { const el = $(id); if (el.textContent !== v) el.textContent = v; };
+// ---------- motion ----------
+const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = () => lessMotion.matches || document.hidden; // no animation nobody would see
+const shown = new Map(); // key -> the number last put on screen, so the next one can roll from it
+// roll a number from one value to another; a newer roll on the same element takes over
+function tween(el, from, to, f, ms) {
+  if (calm()) { el.textContent = f(to); return; }
+  const id = (el._tw = (el._tw || 0) + 1), t0 = performance.now();
+  el._run = true;
+  const step = t => {
+    if (el._tw !== id) return;
+    const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = f(from + (to - from) * e);
+    if (p < 1) requestAnimationFrame(step); else el._run = false;
+  };
+  requestAnimationFrame(step);
+}
+function flash(el, up, cls) {
+  if (calm()) return;
+  el.classList.remove('fl-up', 'fl-down', 'fl-px'); void el.offsetWidth;
+  el.classList.add(cls || (up ? 'fl-up' : 'fl-down'));
+}
+// "+$2,500" rising beside a number that grew
+function floatDelta(el, text) {
+  if (calm()) return;
+  const s = document.createElement('span');
+  s.className = 'delta'; s.textContent = text;
+  s.style.left = el.offsetLeft + el.offsetWidth + 12 + 'px'; s.style.top = el.offsetTop + 8 + 'px';
+  el.parentElement.appendChild(s);
+  s.addEventListener('animationend', () => s.remove());
+}
+// a number on the page: counts up from 0 the first time, then rolls, flashes and (opt.delta) floats the difference
+function setNum(id, key, v, f, opt = {}) {
+  const el = $(id), prev = shown.get(key);
+  if (v == null || !Number.isFinite(v)) { shown.delete(key); el._tw = (el._tw || 0) + 1; el.textContent = '—'; return; }
+  shown.set(key, v);
+  if (prev == null) return tween(el, 0, v, f, opt.intro || 1200);
+  if (Math.abs(v - prev) < (opt.eps || 1e-9)) { if (el.textContent !== f(v) && !el._run) el.textContent = f(v); return; }
+  tween(el, prev, v, f, 800);
+  if (opt.flash !== false) flash(el, v > prev);
+  if (opt.delta && v - prev >= 1) floatDelta(el, opt.delta(v - prev));
+}
+// clock-like bits once a second
+function tick() {
+  const over = Date.now() >= CFG.end;
+  setText('cdLbl', over ? 'Sale ended' : 'Sale ends in'); setText('cd', over ? new Date(CFG.end).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : fmtLeft(CFG.end - Date.now()));
+  const age = LIVE ? Math.round((Date.now() - LIVE.fetchedAt) / 1000) : null;
+  $('updW').hidden = age == null;
+  setText('upd', age == null ? 'Updating…' : age < 5 ? 'just now' : age < 60 ? `${age}s ago` : `${Math.floor(age / 60)}m ago`);
+}
+
+// chart: the CSS height comes from the markup once (data-h); the backing store is retina-scaled
+function setup(cv) { if (!cv.dataset.h) cv.dataset.h = cv.getAttribute('height'); const h = +cv.dataset.h, dpr = devicePixelRatio || 1; cv.style.height = h + 'px'; const r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * dpr); cv.height = Math.round(h * dpr); const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return [g, r.width, h]; }
+function tag(g, text, x, y, { align = 'left', color, bold = false, halo = false } = {}) {
+  g.font = `${bold ? 600 : 500} 12.5px Figtree`; g.textAlign = align; g.textBaseline = 'middle';
+  if (halo) { g.save(); g.strokeStyle = css('--card'); g.lineWidth = 5; g.lineJoin = 'round'; g.setLineDash([]); g.strokeText(text, x, y); g.restore(); }
+  g.fillStyle = color || css('--muted'); g.fillText(text, x, y);
+}
+// intro: the deposits line draws from left to right, then the forecast fades in (once, when the chart comes into view)
+// update: the last point glides from where it was to the new one
+const anim = { p: 1, ran: false, seen: false, from: null, m0: 0 };
+const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+function chartIntro() {
+  if (anim.ran || !MODEL || !anim.seen) return;
+  anim.ran = true;
+  if (calm()) return draw();
+  const t0 = performance.now();
+  anim.p = 0;
+  const step = t => { anim.p = Math.min(1, (t - t0) / 1800); draw(); if (anim.p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function chartGlide(from) {
+  if (!anim.ran || calm() || anim.p < 1) return;
+  anim.from = from; anim.m0 = performance.now();
+  const step = t => { draw(); if (t - anim.m0 < 800) requestAnimationFrame(step); else { anim.from = null; draw(); } };
+  requestAnimationFrame(step);
+}
+new IntersectionObserver(([en]) => { if (en.isIntersecting) { anim.seen = true; chartIntro(); } }, { threshold: .25 }).observe($('chartCard'));
+function draw() {
+  const M = MODEL; if (!M) return;
+  $('chart').classList.remove('sk');
+  const lp = ease(anim.p / .7), fa = ease((anim.p - .55) / .45); // line progress, forecast opacity
+  const [g, W, H] = setup($('chart')), L = 54, R = 14, T = 12, B = 30;
+  const ink = css('--ink'), muted = css('--muted'), line = css('--line'), yes = css('--yes'), fcs = getComputedStyle($('chartCard')), lav = fcs.getPropertyValue('--fc-line').trim();
+  const t0 = CFG.open, t1 = CFG.end + 12 * 36e5;
+  const f = M.fc(CFG.end);
+  // the scale reaches the markets near the deposits; ones far above (more than 4× the forecast) would flatten the line
+  const near = CFG.markets.filter(m => m.goal <= Math.max(M.now.d, f.hi) * 4), top = Math.max(...(near.length ? near : CFG.markets).map(m => m.goal));
+  const yMax = Math.max(top * 1.12, M.now.d * 1.15, Math.min(f.hi * 1.08, f.mid * 2));
+  const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = v => T + (1 - v / yMax) * (H - T - B);
+  const step = [1e6, 2e6, 5e6, 1e7, 2e7, 5e7].find(s => yMax / s <= 6) || 5e7;
+  g.font = '500 12px Figtree'; g.strokeStyle = line; g.lineWidth = 1; g.fillStyle = muted; g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let v = 0; v <= yMax; v += step) { g.beginPath(); g.moveTo(L, Y(v) + .5); g.lineTo(W - R, Y(v) + .5); g.stroke(); g.fillText(v ? '$' + v / 1e6 + 'M' : '$0', L - 8, Y(v)); }
+  // date labels: every day when they fit, else every 2nd or 3rd day
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  const lw = g.measureText('30 Oct').width + 14, perDay = (W - L - R) / Hh(t1 - t0) * 24, every = Math.max(1, Math.ceil(lw / perDay));
+  for (let day = Math.ceil(CFG.open / 864e5) * 864e5, i = 0; day <= t1; day += 864e5, i++) { if (i % every) continue; const txt = new Date(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }), hw = g.measureText(txt).width / 2; g.fillText(txt, Math.min(W - 2 - hw, X(day)), H - B + 9); }
+  g.save(); g.setLineDash([4, 4]); g.strokeStyle = muted; g.lineWidth = 1; g.beginPath(); g.moveTo(X(CFG.end) + .5, T); g.lineTo(X(CFG.end) + .5, H - B); g.stroke(); g.restore();
+  g.save(); g.globalAlpha = fa;
+  if (M.now.t < CFG.end) {
+    const ts = []; for (let i = 0; i <= 60; i++) ts.push(M.now.t + (CFG.end - M.now.t) * i / 60);
+    const at = (t, key) => Math.min(yMax, M.fc(t)[key]);
+    g.beginPath(); ts.forEach((t, i) => { const y = Y(at(t, 'hi')); i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }); [...ts].reverse().forEach(t => g.lineTo(X(t), Y(at(t, 'lo')))); g.closePath();
+    g.fillStyle = fcs.getPropertyValue('--fc-band').trim(); g.fill();
+    g.save(); g.setLineDash([6, 5]); g.strokeStyle = lav; g.lineWidth = 2.5; g.beginPath(); ts.forEach((t, i) => { const y = Y(at(t, 'mid')); i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }); g.stroke(); g.restore();
+  }
+  g.restore();
+  // each market's line runs to the moment it's counted
+  const above = CFG.markets.filter(m => m.goal > yMax);
+  // markets far above the scale are named in the legend, not squeezed onto the chart
+  const an = $('aboveNote'); an.hidden = !above.length; an.textContent = above.length ? '↑ ' + above.map(m => '$' + m.goal / 1e6 + 'M').join(', ') + ' market' + (above.length > 1 ? 's are' : ' is') + ' far above the chart' : '';
+  // labels: each takes the first of its spots inside the plot and clear of the labels and dots already placed,
+  // best also clear of the market lines (crossing one is allowed: the text has a halo)
+  const boxes = [], rules = [], pad = 3;
+  const box = (x, y, w, h) => ({ x0: x - pad, y0: y - pad, x1: x + w + pad, y1: y + h + pad });
+  const hit = b => o => b.x0 < o.x1 && o.x0 < b.x1 && b.y0 < o.y1 && o.y0 < b.y1;
+  const free = b => !(b.x0 < L || b.x1 > W || b.y0 < T - 4 || b.y1 > H - B) && !boxes.some(hit(b));
+  const boxOf = (texts, x, y, align, bold) => { g.font = `${bold ? 600 : 500} 12.5px Figtree`; const w = Math.max(...[].concat(texts).map(t => g.measureText(t).width)); return box(align === 'right' ? x - w : x, y - 8, w, 16 + 18 * ([].concat(texts).length - 1)); };
+  const spot = (texts, spots) => { const c = spots.map(([x, y, align = 'right']) => ({ x, y, align, b: boxOf(texts, x, y, align, true) })); const s = c.find(s => free(s.b) && !rules.some(hit(s.b))) || c.find(s => free(s.b)) || c[0]; boxes.push(s.b); return s; };
+  boxes.push(boxOf('sale ends', X(CFG.end) - 6, T + 6, 'right'));
+  CFG.markets.filter(m => m.goal <= yMax).forEach(m => {
+    const xe = X(mAt(m));
+    boxes.push(boxOf('$' + m.goal / 1e6 + 'M market', L + 8, Y(m.goal) - 12, 'left', true)); rules.push({ x0: L, y0: Y(m.goal) - 1, x1: xe, y1: Y(m.goal) + 1 });
+    g.save(); g.strokeStyle = ink; g.lineWidth = 1.5; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(L, Y(m.goal)); g.lineTo(xe, Y(m.goal)); g.stroke(); g.restore();
+    tag(g, '$' + m.goal / 1e6 + 'M market', L + 8, Y(m.goal) - 12, { color: ink, bold: true });
+  });
+  if (CFG.markets.some(m => m.at)) { const xc = X(Math.min(...CFG.markets.filter(m => m.at).map(m => m.at)));
+    g.save(); g.setLineDash([2, 5]); g.strokeStyle = muted; g.globalAlpha = .6; g.lineWidth = 1.5; g.beginPath(); g.moveTo(xc + .5, T + 20); g.lineTo(xc + .5, H - B); g.stroke(); g.restore(); }
+  let pts = M.pts;
+  if (anim.from) { // gliding to the newest point
+    const e = ease((performance.now() - anim.m0) / 800), to = pts[pts.length - 1];
+    pts = [...pts.slice(0, -1), { t: anim.from.t + (to.t - anim.from.t) * e, d: anim.from.d + (to.d - anim.from.d) * e }];
+  }
+  const path = () => { g.beginPath(); g.moveTo(X(CFG.open), Y(0)); pts.forEach(p => g.lineTo(X(p.t), Y(p.d))); };
+  const last = pts[pts.length - 1];
+  g.save(); g.beginPath(); g.rect(0, 0, L + (X(last.t) - L) * lp + 4, H); g.clip();
+  path(); g.lineTo(X(pts[pts.length - 1].t), Y(0)); g.closePath();
+  const gr = g.createLinearGradient(0, T, 0, H - B); gr.addColorStop(0, 'rgba(255,135,166,.32)'); gr.addColorStop(1, 'rgba(255,135,166,0)'); g.fillStyle = gr; g.fill();
+  path(); g.strokeStyle = yes; g.lineWidth = 3; g.lineJoin = 'round'; g.stroke();
+  g.restore();
+  const nx = X(last.t), ny = Y(last.d), fx = X(CFG.end), fy = Y(f.mid), fcOn = M.now.t < CFG.end && f.mid <= yMax;
+  boxes.push(box(nx - 6, ny - 6, 12, 12)); if (fcOn) boxes.push(box(fx - 5, fy - 5, 10, 10));
+  // the forecast beside its dot at the close; 'now' above-left of its dot, where the line has already been.
+  // Near the close the two dots meet, and the labels stack beside them, the forecast (the higher one) on top
+  const nowTxt = (M.now.t >= CFG.end ? 'final ' : 'now ') + usdM(last.d), fcTxt = 'forecast ' + usdM(f.mid);
+  let fcAt = null, nowAt;
+  if (fcOn && Math.abs(fx - nx) < 40 && Math.abs(fy - ny) < 40) {
+    const x = Math.min(fx, nx) - 14, y0 = Math.min(fy, ny), y1 = Math.max(fy, ny), mid = (y0 + y1) / 2 - 9;
+    const s = spot([fcTxt, nowTxt], [[x, mid], [x, mid - 18], [x, mid + 18], [x, y0 - 34], [x, y1 + 18], [x, y0 - 52], [x, y1 + 36]]);
+    fcAt = s; nowAt = { ...s, y: s.y + 18 };
+  } else {
+    fcAt = fcOn && spot(fcTxt, [[fx - 10, fy - 16], [fx - 14, fy], [fx - 10, fy - 34], [fx - 10, fy + 18], [fx - 10, fy - 52], [fx - 10, fy + 36]]);
+    nowAt = spot(nowTxt, [[nx - 10, ny - 16], [nx - 14, ny], [nx - 10, ny + 18], [nx - 10, ny + 36], [nx + 8, ny + 20, 'left'], [nx + 10, ny - 16, 'left'], [nx - 10, ny - 34]]);
+  }
+  g.save(); g.globalAlpha = ease((lp - .9) / .1);
+  g.fillStyle = yes; g.beginPath(); g.arc(X(last.t), Y(last.d), 5.5, 0, 7); g.fill(); g.strokeStyle = css('--card'); g.lineWidth = 2; g.stroke();
+  tag(g, nowTxt, nowAt.x, nowAt.y, { align: nowAt.align, color: css('--yes-ink'), bold: true, halo: true });
+  g.restore();
+  g.globalAlpha = fa;
+  if (fcAt) { g.fillStyle = lav; g.beginPath(); g.arc(fx, fy, 5, 0, 7); g.fill();
+    tag(g, fcTxt, fcAt.x, fcAt.y, { align: fcAt.align, color: lav, bold: true, halo: true }); }
+  g.globalAlpha = 1;
+  tag(g, 'sale ends', X(CFG.end) - 6, T + 6, { align: 'right', halo: true });
+}
+addEventListener('resize', () => draw());
+// the canvas can't swap fonts later like the page does: draw again once the web fonts are in
+if (document.fonts) Promise.all(['500 12px Figtree', '600 12.5px Figtree'].map(f => document.fonts.load(f))).then(() => draw(), () => {});
+(async function boot() {
+  const { sale } = await j('sale.json', { cache: 'no-store' }).catch(() => ({}));
+  if (!sale) {
+    $('idle').hidden = false; $('idleLink').href = `https://beta.xo.market/?r=${CFG.ref}`;
+    document.querySelector('.live').hidden = true; // nothing is updating
+    return;
+  }
+  Object.assign(CFG, { name: sale.name, short: sale.short || sale.name, open: Date.parse(sale.open), end: Date.parse(sale.end) });
+  CFG.markets = sale.markets.map(m => ({ ...m, name: `Above $${m.goal / 1e6}M`, at: m.at ? Date.parse(m.at) : null }));
+  document.title = `Xo Sale · ${CFG.short}`;
+  $('headline').textContent = `Will the ${CFG.short} sale pass ${CFG.markets.map(m => `$${m.goal / 1e6}M?`).join(' ')}`;
+  $('meta').textContent = `XO markets on the ${CFG.name} sale · ends ${utc(CFG.end)}`;
+  $('kResolve').innerHTML = sale.resolve || 'See each market on XO for how it resolves. All count deposits before refunds.';
+  $('kSite').href = sale.site;
+  if (sale.vault) { $('kChain').hidden = false; $('kVault').href = `https://solscan.io/account/${sale.vault}`; }
+  $('sale').hidden = false;
+  refresh(); setInterval(refresh, 15000); tick(); setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>

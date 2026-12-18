@@ -1,0 +1,41 @@
+name: snapshot
+# Records the deposits of the sale in sale.json every ~10 minutes (with no sale in it, nothing runs) and publishes history.json to the `data` branch (one commit,
+# force-pushed, so the history never grows). The page reads it from there, so a data update never redeploys the site.
+# GitHub often delays or skips scheduled runs; api/sale.js starts this workflow again when the last run is old.
+on:
+  schedule: [{ cron: '*/10 * * * *' }]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: snapshot, cancel-in-progress: false }
+jobs:
+  snap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Is there a sale?
+        id: sale
+        run: node -e "console.log('active=' + !!JSON.parse(require('fs').readFileSync('sale.json')).sale)" >> "$GITHUB_OUTPUT"
+      - name: Restore the last published history
+        if: steps.sale.outputs.active == 'true'
+        run: |
+          if git fetch --depth=1 origin data 2>/dev/null; then
+            git show FETCH_HEAD:history.json > data/history.json
+          fi
+      - run: node scripts/snapshot.mjs
+        if: steps.sale.outputs.active == 'true'
+      - name: Publish to the data branch
+        if: steps.sale.outputs.active == 'true'
+        run: |
+          mkdir -p out && cp data/history.json out/ && cd out
+          git init -q -b data
+          git config user.name "xo-sale-bot"
+          git config user.email "actions@users.noreply.github.com"
+          # Vercel reads vercel.json from the branch it is about to deploy; this one tells it not to deploy data pushes
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git add history.json vercel.json
+          git commit -q -m "data: snapshot"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
