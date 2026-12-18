@@ -20,7 +20,8 @@
 <script>
   (function () {
     var t = null;
-    try { t = localStorage.getItem('theme'); } catch (e) {}
+    // the system's theme; a click switches only this tab, until the system itself switches
+    try { localStorage.removeItem('theme'); t = sessionStorage.getItem('theme'); } catch (e) {}
     if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.dataset.theme = t;
     document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#101012' : '#f6f5f8';
@@ -277,9 +278,11 @@ const mAt = m => m.at || CFG.end; // null: the sale close, which can move
 const root = document.documentElement;
 const setTheme = t => { root.dataset.theme = t; document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#101012' : '#f6f5f8'; };
 // like Pulse Board: the browser cross-fades a snapshot of the whole page (chart included) where it can; elsewhere the colours ease over
+const sysDark = matchMedia('(prefers-color-scheme: dark)');
+sysDark.addEventListener('change', () => { try { sessionStorage.removeItem('theme'); } catch {} setTheme(sysDark.matches ? 'dark' : 'light'); draw(); });
 document.getElementById('theme').onclick = () => {
   const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  const swap = () => { setTheme(t); try { localStorage.setItem('theme', t); } catch {} draw(); };
+  const swap = () => { setTheme(t); try { sessionStorage.setItem('theme', t); } catch {} draw(); };
   if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.hidden) {
     const vt = document.startViewTransition(swap);
     for (const part of [vt.ready, vt.finished, vt.updateCallbackDone]) part.catch(() => {});
